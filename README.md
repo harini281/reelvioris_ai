@@ -11,10 +11,13 @@ AI YouTube Shorts studio: a single page frontend (`apps/web`) served by a FastAP
 | Terms and Privacy versioning, acceptance records, re-acceptance | Real |
 | YouTube OAuth (Google OAuth 2.0, PKCE, state, encrypted tokens, refresh, revoke) | Real code, needs your Google Cloud OAuth client to run |
 | Publishing approvals, permission checks, duplicate protection, audit log | Real |
-| YouTube upload | Real code, but there is no MP4 to upload until the render engine (phase 6) exists |
+| Video rendering | Real. FFmpeg makes a 1080x1920 H.264 MP4 with motion, burned-in English, Sinhala and Tamil subtitles, transitions and a generated music bed, with real progress, cancel, download and reuse when nothing changed |
+| Narration in the MP4 | Uses a system voice on Windows when one is installed for the language; otherwise the video is silent apart from music, and the render says so |
+| YouTube upload | Real: uploads the rendered MP4 after your approval. Needs your Google Cloud OAuth client |
 | Claude script writing | Real Anthropic API call, needs `ANTHROPIC_API_KEY` |
 | Project storage and sync between devices | Real, for signed in users. Conflicts between devices keep the newest server copy |
-| Analytics numbers, video rendering | Still simulated (render engine is phase 6) |
+| Analytics numbers | Still simulated and labelled as demo data |
+| Scene visuals | Generated gradient backgrounds, not stock footage or AI images yet |
 
 ## Run locally
 
@@ -60,8 +63,22 @@ A Claude Pro subscription does not include API access for a deployed app. Create
 - Set `APP_ENV=production`, HTTPS `PUBLIC_BASE_URL`, `COOKIE_SECURE=true`, real SMTP and PostgreSQL. The server refuses to start in production if these are missing.
 - Keep `TOKEN_ENCRYPTION_KEY` in a secret manager. Losing it makes stored OAuth tokens unreadable (users would need to reconnect).
 - Rate limiting is in memory: run one API process, or move it to Redis before scaling out.
-- Switch `Base.metadata.create_all` to Alembic migrations once the schema settles.
+- Rendering runs in one background thread inside the API process. Move it to a separate worker (Celery or RQ with Redis) before running several servers.
+- Only the last 3 renders per project are kept; older MP4 files are deleted.
+
+## Database migrations
+
+The server runs `alembic upgrade head` on start, and adopts a database created by an older version without recreating tables. After changing `app/models.py`:
+
+```
+cd apps/api
+alembic revision --autogenerate -m "what changed"
+```
+
+Review the generated file in `migrations/versions/`, then restart the server.
 
 ## Database tables
 
-projects, users, user_sessions, email_verifications, password_reset_tokens, legal_documents, legal_acceptances, privacy_consents, connected_accounts, oauth_tokens, oauth_states, social_permissions, publishing_approvals, account_deletion_requests, audit_logs, ai_usage.
+projects, users, user_sessions, email_verifications, password_reset_tokens, legal_documents, legal_acceptances, privacy_consents, connected_accounts, oauth_tokens, oauth_states, social_permissions, publishing_approvals, render_jobs, account_deletion_requests, audit_logs, ai_usage, alembic_version.
+
+Fonts in `apps/api/app/render/fonts` are Noto Sans, Noto Sans Sinhala and Noto Sans Tamil under the SIL Open Font License (`OFL.txt`).

@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from . import legal
 from .config import settings
 from .db import Base, SessionLocal, engine
-from .routers import account, ai, auth, connections, legal_routes, projects, publishing
+from .routers import account, ai, auth, connections, legal_routes, projects, publishing, renders
 from .security import safe_equal
 
 log = logging.getLogger("reelforge")
@@ -24,7 +24,10 @@ CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.clou
 def create_app() -> FastAPI:
     @asynccontextmanager
     async def lifespan(_app):
-        Base.metadata.create_all(engine)  # use Alembic migrations once the schema settles
+        from . import migrate
+        from .render import jobs
+        migrate.upgrade()
+        jobs.recover_after_restart()
         with SessionLocal() as db:
             legal.sync_documents(db)
         for p in settings.validate():
@@ -61,7 +64,7 @@ def create_app() -> FastAPI:
     def health():
         return {"service": "reelforge-api", "ok": True}
 
-    for r in (auth, legal_routes, connections, publishing, projects, account, ai):
+    for r in (auth, legal_routes, connections, publishing, projects, renders, account, ai):
         app.include_router(r.router)
 
     assets = os.path.join(settings.web_dir, "assets")

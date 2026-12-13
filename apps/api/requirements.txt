@@ -6,3 +6,8 @@ cryptography>=42
 httpx>=0.27
 psycopg[binary]>=3.2  # PostgreSQL driver for production
 pytest>=8
+alembic>=1.13
+pillow>=10.3        # frame and subtitle drawing (with complex script shaping)
+imageio-ffmpeg>=0.5 # bundles an ffmpeg binary for Windows, macOS and Linux
+numpy>=1.26
+pyttsx3>=2.90; sys_platform == "win32"   # optional narration with Windows voices

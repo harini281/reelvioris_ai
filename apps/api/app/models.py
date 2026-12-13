@@ -163,6 +163,7 @@ class PublishingApproval(TS, Base):
     idempotency_key: Mapped[str] = mapped_column(String(80), unique=True)
     status: Mapped[str] = mapped_column(String(16), default="approved")  # approved | uploading | uploaded | failed | cancelled
     provider_video_id: Mapped[str | None] = mapped_column(String(64))
+    render_job_id: Mapped[str | None] = mapped_column(String(32), index=True)
     error: Mapped[str | None] = mapped_column(Text)
     approved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
@@ -208,3 +209,25 @@ class Project(TS, Base):
     data: Mapped[str] = mapped_column(Text)
     rev: Mapped[int] = mapped_column(Integer, default=1)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, onupdate=now)
+
+
+class RenderJob(TS, Base):
+    """One MP4 render of a project. Progress and stage come from the real FFmpeg run."""
+    __tablename__ = "render_jobs"
+    __table_args__ = (Index("ix_render_user_project", "user_id", "project_id"),)
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=uid)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    project_id: Mapped[str] = mapped_column(String(40))      # client id of the project
+    project_rev: Mapped[int] = mapped_column(Integer, default=0)
+    spec_hash: Mapped[str] = mapped_column(String(64), index=True)
+    status: Mapped[str] = mapped_column(String(16), default="queued")  # queued | rendering | done | failed | cancelled
+    progress: Mapped[float] = mapped_column(default=0.0)
+    stage: Mapped[str] = mapped_column(String(120), default="Waiting to start")
+    narration: Mapped[str] = mapped_column(String(32), default="none")  # none | system voice name
+    notes: Mapped[str] = mapped_column(Text, default="")
+    error: Mapped[str | None] = mapped_column(Text)
+    output_path: Mapped[str | None] = mapped_column(String(400))
+    duration_s: Mapped[float | None] = mapped_column()
+    size_bytes: Mapped[int | None] = mapped_column(Integer)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

@@ -191,3 +191,10 @@ def test_ai_generation_tracks_usage_and_budget(verified, google, monkeypatch):
 def test_providers_registered_without_test_fixtures(api):
     keys = [p["key"] for p in api.get("/api/v1/connections/providers").json()]
     assert "youtube" in keys
+
+
+def test_start_without_encryption_key_is_a_clear_error(verified, monkeypatch):
+    from app.config import settings
+    monkeypatch.setattr(settings, "token_encryption_key", "")
+    r = verified.post("/api/v1/connections/youtube/start", {"permissions": ["read_channel"], "agreed": True, "consent_version": "youtube-consent-2026-12-13"})
+    assert r.status_code == 503 and r.json()["detail"]["code"] == "encryption_not_configured"

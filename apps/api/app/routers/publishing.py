@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from ..config import settings
 from ..db import get_db
 from ..deps import audit, verified_user
-from ..models import ConnectedAccount, PublishingApproval, SocialPermission, User, now
+from ..models import ConnectedAccount, PublishingApproval, RenderJob, SocialPermission, User, now
 from ..providers.base import REGISTRY, ProviderError
 from ..providers.tokens import valid_access_token
 
@@ -33,7 +33,7 @@ class ApprovalIn(BaseModel):
 
 
 def approval_json(a: PublishingApproval) -> dict:
-    return {k: getattr(a, k) for k in ("id", "project_ref", "title", "privacy", "publish_at", "status", "provider_video_id", "approved_at", "error")}
+    return {k: getattr(a, k) for k in ("id", "project_ref", "title", "privacy", "publish_at", "status", "provider_video_id", "render_job_id", "approved_at", "error")}
 
 
 @router.post("/approvals", status_code=201)
@@ -73,7 +73,8 @@ def list_approvals(user: User = Depends(verified_user), db: Session = Depends(ge
 
 
 class UploadIn(BaseModel):
-    video_file: str  # path relative to STORAGE_DIR/videos, produced by the render engine
+    render_job_id: str | None = None  # a finished render of this project (preferred)
+    video_file: str | None = None  # older option: path relative to STORAGE_DIR/videos
     description: str = ""
     tags: list[str] = []
 
@@ -87,10 +88,21 @@ def upload(approval_id: str, body: UploadIn, request: Request, user: User = Depe
         return approval_json(ap)  # duplicate upload protection
     if ap.status == "cancelled":
         raise HTTPException(409, {"code": "cancelled", "message": "This approval was cancelled."})
-    root = os.path.realpath(os.path.join(settings.storage_dir, "videos"))
-    path = os.path.realpath(os.path.join(root, body.video_file))
-    if not path.startswith(root + os.sep) or not path.endswith(".mp4"):
-        raise HTTPException(422, {"code": "invalid_path", "message": "Video path must be an .mp4 inside the videos storage folder."})
+    if body.render_job_id:
+        rj = db.get(RenderJob, body.render_job_id)
+        if not rj or rj.user_id != user.id or rj.project_id != ap.project_ref:
+            raise HTTPException(404, {"code": "render_not_found", "message": "That render does not belong to this project."})
+        if rj.status != "done" or not rj.output_path:
+            raise HTTPException(409, {"code": "no_rendered_video", "message": "Render this project to MP4 first."})
+        path = rj.output_path
+        ap.render_job_id = rj.id
+    else:
+        if not body.video_file:
+            raise HTTPException(422, {"code": "no_video", "message": "Choose a finished render to upload."})
+        root = os.path.realpath(os.path.join(settings.storage_dir, "videos"))
+        path = os.path.realpath(os.path.join(root, body.video_file))
+        if not path.startswith(root + os.sep) or not path.endswith(".mp4"):
+            raise HTTPException(422, {"code": "invalid_path", "message": "Video path must be an .mp4 inside the videos storage folder."})
     if not os.path.isfile(path):
         raise HTTPException(409, {"code": "no_rendered_video", "message": "No rendered MP4 exists for this project yet. Rendering arrives with the FFmpeg phase."})
     acct = db.get(ConnectedAccount, ap.connected_account_id)

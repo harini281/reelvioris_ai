@@ -57,6 +57,8 @@ def start(provider: str, body: StartIn, request: Request, user: User = Depends(v
     p = provider_or_404(provider)
     if not p.configured():
         raise HTTPException(503, {"code": "provider_not_configured", "message": f"{p.name} connection is not configured on this server yet."})
+    if not settings.token_encryption_key:
+        raise HTTPException(503, {"code": "encryption_not_configured", "message": "TOKEN_ENCRYPTION_KEY is missing in .env, so tokens cannot be stored safely. Run start.bat again or add the key."})
     if not body.agreed:
         raise HTTPException(422, {"code": "consent_required", "message": "Confirm the permissions to continue."})
     if body.consent_version != p.consent_version:

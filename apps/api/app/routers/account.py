@@ -1,4 +1,5 @@
 import json
+import os
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
@@ -9,7 +10,7 @@ from ..config import settings
 from ..db import get_db
 from ..deps import audit, current_user
 from ..models import (AccountDeletionRequest, AIUsage, AuditLog, ConnectedAccount, EmailVerification, LegalAcceptance,
-                      OAuthState, PasswordResetToken, PrivacyConsent, Project, PublishingApproval, SocialPermission, User,
+                      OAuthState, PasswordResetToken, PrivacyConsent, Project, PublishingApproval, RenderJob, SocialPermission, User,
                       UserSession, now)
 from ..security import verify_password
 from .connections import disconnect_account
@@ -89,6 +90,7 @@ def export(user: User = Depends(current_user), db: Session = Depends(get_db)):
         "publishing_approvals": rows(PublishingApproval, "project_ref", "title", "privacy", "publish_at", "status", "provider_video_id", "approved_at"),
         "ai_usage": rows(AIUsage, "model", "input_tokens", "output_tokens", "created_at"),
         "projects": [json.loads(p.data) for p in db.scalars(select(Project).where(Project.user_id == user.id))],
+        "renders": rows(RenderJob, "project_id", "status", "duration_s", "size_bytes", "created_at", "finished_at"),
         "audit_log": rows(AuditLog, "action", "detail", "created_at"),
     }
     return json.loads(json.dumps(data, default=str))
@@ -113,7 +115,10 @@ def delete_account(body: DeleteIn, request: Request, response: Response, user: U
         details["providers"].append({"provider": a.provider, "revoked_at_provider": disconnect_account(db, a, request)})
     db.flush()
     # Delete personal and operational data.
-    for model in (UserSession, EmailVerification, PasswordResetToken, OAuthState, AIUsage, Project):
+    import shutil
+    from ..render.jobs import render_root
+    shutil.rmtree(os.path.join(render_root(), user.id), ignore_errors=True)
+    for model in (UserSession, EmailVerification, PasswordResetToken, OAuthState, AIUsage, Project, RenderJob):
         db.execute(delete(model).where(model.user_id == user.id))
     for a in db.scalars(select(ConnectedAccount).where(ConnectedAccount.user_id == user.id)):
         a.display_name, a.provider_account_id = None, f"deleted-{a.id}"
