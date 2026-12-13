@@ -1,0 +1,1 @@
+var e=new Map;function t(t=`token`){if(!e.has(t)){let n=new URL(location.href),r=n.searchParams.get(t);r&&(n.searchParams.delete(t),history.replaceState(history.state,``,n.pathname+n.search+n.hash)),e.set(t,r)}return e.get(t)??null}function n(e=`token`){return t(e)}export{n as t};

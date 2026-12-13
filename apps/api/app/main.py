@@ -17,7 +17,7 @@ from .security import safe_equal
 log = logging.getLogger("reelforge")
 UNSAFE = {"POST", "PUT", "PATCH", "DELETE"}
 CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; "
-       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
+       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; "
        "img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'")
 
 
@@ -70,6 +70,23 @@ def create_app() -> FastAPI:
     assets = os.path.join(settings.web_dir, "assets")
     if os.path.isdir(assets):
         app.mount("/assets", StaticFiles(directory=assets, html=False), name="assets")
+
+    # New React studio (apps/frontend, built into apps/web/app). The classic page stays at / until feature parity.
+    app_root = os.path.realpath(os.path.join(settings.web_dir, "app"))
+
+    @app.get("/app", include_in_schema=False)
+    @app.get("/app/{path:path}", include_in_schema=False)
+    def studio(path: str = ""):
+        index_file = os.path.join(app_root, "index.html")
+        if not os.path.isfile(index_file):
+            raise HTTPException(404, {"code": "frontend_not_built", "message": "The new studio is not built. Run npm run build in apps/frontend."})
+        target = os.path.realpath(os.path.join(app_root, path))
+        if path and target.startswith(app_root + os.sep) and os.path.isfile(target):
+            immutable = path.startswith("assets/")
+            return FileResponse(target, headers={"Cache-Control": "public, max-age=31536000, immutable" if immutable else "no-cache"})
+        if path.startswith("assets/"):
+            raise HTTPException(404, {"code": "not_found", "message": "Not found."})
+        return FileResponse(index_file, headers={"Cache-Control": "no-cache"})
 
     @app.get("/")
     def index():

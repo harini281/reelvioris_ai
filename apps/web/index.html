@@ -1225,6 +1225,7 @@ async function boot(){
   const u=new URLSearchParams(location.search);
   if(u.get('verify_token'))AUTH.verifyToken=u.get('verify_token');
   if(u.get('reset_token'))AUTH.resetToken=u.get('reset_token');
+  if(u.get('project')&&P(u.get('project'))){S.cur=u.get('project');save();}
   const oa=u.get('oauth');
   if(u.toString())history.replaceState(null,'',location.pathname+location.hash);
   AUTH.checked=true;
@@ -1380,7 +1381,7 @@ const flowBar=v=>{const i=FLOW2.findIndex(x=>x[0]===v);if(i<0)return '';return `
 const nextBar=v=>{const i=FLOW2.findIndex(x=>x[0]===v);if(i<0)return '';const prev=i>0?FLOW2[i-1][0]:'dashboard',next=i<FLOW2.length-1?FLOW2[i+1][0]:'dashboard';return `<div class="nextbar"><a class="btn ghost" href="#${prev}">← ${NAMES[prev]}</a><a class="btn red" href="#${next}">${i<FLOW2.length-1?'Next: '+NAMES[next]:'Back to dashboard'} →</a></div>`;};
 const navIcon=k=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]||''}</svg>`;
 function navHTML(v){const a=k=>`<a href="#${k}" class="${k===v?'on':''}" title="${NAMES[k]}" ${k===v?'aria-current="page"':''}>${navIcon(k)}<span class="nt">${NAMES[k]}</span></a>`;
-  return `<a href="#create" class="newbtn" title="New video"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>New video</span></a>`+NAVG.map(([g,ks])=>`<p class="ng">${g}</p>`+ks.map(a).join('')).join('')+`<p class="ng">Website</p><a href="#home" class="homelink ${v==='home'?'on':''}" title="Website home">${navIcon('home')}<span class="nt">Website home</span></a>`;}
+  return `<a href="#create" class="newbtn" title="New video"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>New video</span></a>`+NAVG.map(([g,ks])=>`<p class="ng">${g}</p>`+ks.map(a).join('')).join('')+`<p class="ng">Website</p><a href="#home" class="homelink ${v==='home'?'on':''}" title="Website home">${navIcon('home')}<span class="nt">Website home</span></a>${AUTH.online?`<a href="/app/" class="homelink" title="New studio (preview)">${navIcon('home')}<span class="nt">New studio (preview)</span></a>`:''}`;}
 function tabHTML(v){const t=[['dashboard','Home'],['create','Create'],['projects','Projects'],['publish','Publish']];return t.map(([k,l])=>`<a href="#${k}" class="${k===v?'on':''}" ${k===v?'aria-current="page"':''}>${navIcon(k)}${l}</a>`).join('')+`<button data-act="navt" aria-label="More pages">${navIcon('more')}More</button>`;}
 function render(anim){document.body.classList.remove('booting');closeMenu();cancelAnimationFrame(pl.raf);pl.playing=false;pl.last=0;stopGL();clearInterval(ltimer);const v=view();document.body.classList.toggle('landing',v==='home');
   if(AUTH.online&&AUTH.checked){if(!AUTH.user&&!PUBLIC.includes(v)){S.next=v;save();location.hash='signin';return;}if(AUTH.user&&(AUTH.user.needs_acceptance||[]).length&&!PUBLIC.includes(v)&&!['reaccept','account'].includes(v)){location.hash='reaccept';return;}if(AUTH.user&&['signin','signup'].includes(v)){location.hash='dashboard';return;}}

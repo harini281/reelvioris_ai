@@ -196,3 +196,22 @@ def test_frontend_and_assets_are_served(api):
     assert r.status_code == 200 and "REELFORGE" in r.text and "content-security-policy" in r.headers
     img = api.get("/assets/hero-skulls.png")
     assert img.status_code == 200 and img.headers["content-type"] == "image/png" and "max-age" in img.headers["cache-control"]
+
+
+def test_new_studio_is_served_with_spa_fallback(api):
+    client = api
+    import os
+    from app.config import settings
+    app_dir = os.path.join(settings.web_dir, "app")
+    if not os.path.isfile(os.path.join(app_dir, "index.html")):
+        import pytest
+        pytest.skip("frontend not built")
+    r = client.get("/app/workspace")
+    assert r.status_code == 200 and '<div id="root">' in r.text and r.headers["cache-control"] == "no-cache"
+    assert "font-src 'self'" in r.headers["content-security-policy"]
+    asset = next(f for f in os.listdir(os.path.join(app_dir, "assets")) if f.endswith(".js"))
+    a = client.get(f"/app/assets/{asset}")
+    assert a.status_code == 200 and "immutable" in a.headers["cache-control"]
+    assert client.get("/app/assets/missing.js").status_code == 404
+    assert client.get("/app/..%2F..%2Fapi%2Fapp%2Fconfig.py").status_code in (200, 404)
+    assert "SECRET" not in client.get("/app/..%2F..%2Fapi%2Fapp%2Fconfig.py").text

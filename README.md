@@ -37,13 +37,47 @@ uvicorn app.main:app --reload --port 8000
 
 Open http://localhost:8000. With `SMTP_HOST` empty, the verification and reset links appear in the terminal.
 
+## The new studio (React) and the classic studio
+
+Two frontends run side by side on the same server, sharing one account, one session and the same projects:
+
+| Address | What it is |
+|---|---|
+| http://localhost:8000/app/ | **New studio** (React + TypeScript + Vite + Tailwind). Sign in, sign up, email verification, password reset, policy re-acceptance, legal pages, the application shell and the Overview are here. |
+| http://localhost:8000/ | **Classic studio**. Still the default, and still where you create, edit, render and publish videos until those screens move over. Links in the new studio marked with an arrow open it. |
+
+`docs/PARITY.md` lists every workflow and where it lives. The classic studio stays the default until every row is done in the new one.
+
+The built new studio is committed in `apps/web/app`, so `start.bat` does not need Node. To change it you need Node 20 or newer:
+
+```bash
+cd apps/frontend
+npm install
+npm run dev        # http://localhost:5173/app/ with /api proxied to the server on port 8000
+npm run build      # type checks, then writes apps/web/app (commit it)
+npm test           # Vitest unit and component tests
+```
+
+Source layout: `src/styles/tokens.css` (design tokens, dark and light themes), `src/components/ui` (buttons, fields, menus, alerts, toasts), `src/components/shell` (sidebar, top bar, notifications, mobile navigation), `src/layouts`, `src/pages`, `src/auth` (session hooks and route guards), `src/api` (typed client with CSRF handling), `src/state` (theme and sidebar, saved in the browser), `src/hooks`, `src/lib`, `src/types`.
+
 ## Tests
 
 ```bash
-cd apps/api && pytest -q
+cd apps/api && pytest -q                    # backend
+cd apps/frontend && npm test                # frontend unit and component tests
 ```
 
-48 tests cover project storage and sync conflicts, registration, consent, login, lockout, rate limiting, logout, session expiry, password reset, email verification, protected routes, terms versioning and re-acceptance, CSRF, OAuth state and PKCE, callback success, denial and partial grants, token encryption and refresh, revoked access, permission separation, duplicate upload protection, disconnect, data export, account deletion and AI configuration errors and budgets. Google and Anthropic are replaced by a mock transport in tests.
+Browser tests for the new studio run against a real server (no mocked API). Start the server with its output in a log file, then:
+
+```bash
+pip install playwright && playwright install chromium
+cd apps/frontend
+API_LOG=server.log DB_FILE=../../reelforge.db BASE_URL=http://127.0.0.1:8000 python e2e/test_studio_e2e.py
+npm i --no-save axe-core && AXE_JS=node_modules/axe-core/axe.min.js python e2e/test_a11y.py
+```
+
+Backend: 
+59 tests cover rendering, migrations, serving the new studio, project storage and sync conflicts, registration, consent, login, lockout, rate limiting, logout, session expiry, password reset, email verification, protected routes, terms versioning and re-acceptance, CSRF, OAuth state and PKCE, callback success, denial and partial grants, token encryption and refresh, revoked access, permission separation, duplicate upload protection, disconnect, data export, account deletion and AI configuration errors and budgets. Google and Anthropic are replaced by a mock transport in tests.
 
 ## Connect YouTube (Google Cloud setup)
 
@@ -65,6 +99,9 @@ A Claude Pro subscription does not include API access for a deployed app. Create
 - Rate limiting is in memory: run one API process, or move it to Redis before scaling out.
 - Rendering runs in one background thread inside the API process. Move it to a separate worker (Celery or RQ with Redis) before running several servers.
 - Only the last 3 renders per project are kept; older MP4 files are deleted.
+
+- The new studio is served from `/app/` by FastAPI. Its hashed files under `/app/assets/` are cached for a year; `index.html` is never cached, so a new build reaches people on their next page load.
+- When the new studio reaches feature parity, switch the email links in `apps/api/app/routers/auth.py` from `/?verify_token=` and `/?reset_token=` to `/app/verify-email?token=` and `/app/reset-password?token=`, then make `/` serve the new studio.
 
 ## Database migrations
 

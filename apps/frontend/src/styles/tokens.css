@@ -1,0 +1,192 @@
+/*
+ * REELFORGE AI design tokens.
+ * Raw palette and scales live here; components only use the semantic names
+ * (bg, surface, text, primary, mint ...) so both themes switch in one place.
+ */
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource/instrument-serif/400-italic.css";
+@import "@fontsource/noto-sans-sinhala/400.css";
+@import "@fontsource/noto-sans-sinhala/600.css";
+@import "@fontsource/noto-sans-tamil/400.css";
+@import "@fontsource/noto-sans-tamil/600.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  /* Palette */
+  --navy-950: #060912;
+  --navy-900: #0a0f1d;
+  --navy-850: #0e1426;
+  --navy-800: #131a30;
+  --navy-700: #1b2440;
+  --navy-600: #29345a;
+  --violet-300: #c3b5ff;
+  --violet-400: #a48dff;
+  --violet-500: #8b6cff;
+  --violet-550: #7556f7; /* button fill in dark: 4.7:1 with white text */
+  --violet-600: #6f4ef2;
+  --violet-700: #5a3bd6;
+  --mint-300: #8ff0c6;
+  --mint-400: #4fe0a3;
+  --mint-600: #0f8a5a;
+  --mint-700: #0b6e48;
+  --amber-400: #f5b544;
+  --amber-700: #8a5300;
+  --red-400: #ff6b72;
+  --red-600: #c8323a;
+  --slate-50: #f6f7fb;
+  --slate-100: #eef0f6;
+  --slate-200: #e1e5ef;
+  --slate-300: #c9cfdd;
+  --slate-500: #6b7488;
+  --slate-600: #535c70;
+  --slate-700: #3a4256;
+  --slate-900: #0d1326;
+}
+
+/* Dark theme: midnight navy, the default */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --c-bg: var(--navy-950);
+  --c-surface: var(--navy-900);
+  --c-surface-2: var(--navy-850);
+  --c-raised: var(--navy-800);
+  --c-hover: rgb(164 141 255 / 0.08);
+  --c-border: rgb(150 165 210 / 0.13);
+  --c-border-strong: rgb(150 165 210 / 0.24);
+  --c-text: #e9ecf5;
+  --c-text-2: #b3bbd0;
+  --c-muted: #8790a8;
+  --c-primary: var(--violet-550);
+  --c-primary-hover: var(--violet-600);
+  --c-primary-fg: #ffffff;
+  --c-primary-soft: rgb(139 108 255 / 0.14);
+  --c-primary-text: var(--violet-300);
+  --c-mint: var(--mint-400);
+  --c-mint-soft: rgb(79 224 163 / 0.12);
+  --c-warn: var(--amber-400);
+  --c-warn-soft: rgb(245 181 68 / 0.12);
+  --c-danger: var(--red-400);
+  --c-danger-soft: rgb(255 107 114 / 0.12);
+  --c-ring: var(--violet-400);
+  --c-overlay: rgb(3 5 12 / 0.66);
+  --shadow-1: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-2: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 12px 32px -12px rgb(0 0 0 / 0.7);
+  --shadow-3: 0 24px 64px -16px rgb(0 0 0 / 0.75), 0 0 0 1px rgb(150 165 210 / 0.12);
+  --glow: 0 0 0 1px rgb(139 108 255 / 0.5), 0 8px 24px -8px rgb(139 108 255 / 0.55);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --c-bg: var(--slate-50);
+  --c-surface: #ffffff;
+  --c-surface-2: var(--slate-100);
+  --c-raised: #ffffff;
+  --c-hover: rgb(90 59 214 / 0.06);
+  --c-border: var(--slate-200);
+  --c-border-strong: var(--slate-300);
+  --c-text: var(--slate-900);
+  --c-text-2: var(--slate-700);
+  --c-muted: var(--slate-600);
+  --c-primary: var(--violet-600);
+  --c-primary-hover: var(--violet-700);
+  --c-primary-fg: #ffffff;
+  --c-primary-soft: rgb(111 78 242 / 0.1);
+  --c-primary-text: var(--violet-700);
+  --c-mint: var(--mint-700);
+  --c-mint-soft: rgb(15 138 90 / 0.1);
+  --c-warn: var(--amber-700);
+  --c-warn-soft: rgb(245 181 68 / 0.16);
+  --c-danger: var(--red-600);
+  --c-danger-soft: rgb(200 50 58 / 0.08);
+  --c-ring: var(--violet-600);
+  --c-overlay: rgb(13 19 38 / 0.4);
+  --shadow-1: 0 1px 2px rgb(13 19 38 / 0.06);
+  --shadow-2: 0 1px 2px rgb(13 19 38 / 0.04), 0 10px 28px -14px rgb(13 19 38 / 0.18);
+  --shadow-3: 0 24px 56px -16px rgb(13 19 38 / 0.28), 0 0 0 1px rgb(13 19 38 / 0.06);
+  --glow: 0 0 0 1px rgb(111 78 242 / 0.45), 0 8px 20px -10px rgb(111 78 242 / 0.5);
+}
+
+@theme inline {
+  /* Colors */
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-raised: var(--c-raised);
+  --color-hover: var(--c-hover);
+  --color-line: var(--c-border);
+  --color-line-strong: var(--c-border-strong);
+  --color-fg: var(--c-text);
+  --color-fg-2: var(--c-text-2);
+  --color-muted: var(--c-muted);
+  --color-primary: var(--c-primary);
+  --color-primary-hover: var(--c-primary-hover);
+  --color-primary-fg: var(--c-primary-fg);
+  --color-primary-soft: var(--c-primary-soft);
+  --color-primary-text: var(--c-primary-text);
+  --color-mint: var(--c-mint);
+  --color-mint-soft: var(--c-mint-soft);
+  --color-warn: var(--c-warn);
+  --color-warn-soft: var(--c-warn-soft);
+  --color-danger: var(--c-danger);
+  --color-danger-soft: var(--c-danger-soft);
+  --color-ring: var(--c-ring);
+  --color-overlay: var(--c-overlay);
+
+  /* Typography */
+  --font-sans: "Geist Variable", "Noto Sans Sinhala", "Noto Sans Tamil", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Instrument Serif", Georgia, serif;
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+
+  /* Radius */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  /* Shadows */
+  --shadow-1: var(--shadow-1);
+  --shadow-2: var(--shadow-2);
+  --shadow-3: var(--shadow-3);
+  --shadow-glow: var(--glow);
+
+  /* Motion */
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --animate-rise: rise 240ms var(--ease-out-quart) both;
+  --animate-fade: fade 180ms ease-out both;
+  --animate-pop: pop 160ms var(--ease-out-quart) both;
+}
+
+/* Spacing uses Tailwind's 4px scale; layout widths are named here. */
+:root {
+  --sidebar-w: 248px;
+  --sidebar-w-collapsed: 68px;
+  --topbar-h: 56px;
+  --content-max: 1200px;
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop { from { opacity: 0; transform: scale(0.97) translateY(-4px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}
+
+@layer base {
+  html { background: var(--c-bg); }
+  body {
+    @apply bg-bg text-fg font-sans antialiased;
+    font-feature-settings: "ss01", "cv11";
+    text-rendering: optimizeLegibility;
+  }
+  :focus-visible { outline: 2px solid var(--c-ring); outline-offset: 2px; border-radius: 4px; }
+  ::selection { background: var(--c-primary-soft); }
+  h1, h2, h3 { letter-spacing: -0.015em; }
+}
+
+@utility tabular { font-variant-numeric: tabular-nums; }
+@utility hairline { border: 1px solid var(--c-border); }
