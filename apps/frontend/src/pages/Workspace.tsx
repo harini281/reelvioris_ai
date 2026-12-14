@@ -1,12 +1,12 @@
 import { lazy, Suspense, useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, Check, Clapperboard, Film, Plus, Sparkles, X } from "lucide-react";
-import { projects } from "@/api/services";
+import { Link } from "react-router";
+import { useProjectList } from "@/hooks/useProjects";
+import { ArrowRight, Check, Clapperboard, Film, Plus, Sparkles, X } from "lucide-react";
 import { useMe, errorMessage } from "@/auth/useAuth";
 import { Alert, Badge, Card, CardHeader, EmptyState } from "@/components/ui/Surface";
 import { Skeleton } from "@/components/ui/Spinner";
 import { buttonClasses } from "@/components/ui/Button";
-import { classicUrl, duration, LANGUAGES, relativeTime } from "@/lib/format";
+import { duration, LANGUAGES, relativeTime } from "@/lib/format";
 import { projectSeconds, projectTitle, statusInfo, weeklyActivity } from "@/lib/projects";
 import { cn } from "@/lib/cn";
 
@@ -19,7 +19,7 @@ function greeting(d = new Date()) {
 
 export default function Workspace() {
   const { user, features } = useMe();
-  const q = useQuery({ queryKey: ["projects"], queryFn: projects.list });
+  const q = useProjectList();
   const list = q.data ?? [];
   const stats = useMemo(() => {
     const by = (s: string[]) => list.filter((p) => s.includes(p.data.status ?? "")).length;
@@ -49,7 +49,7 @@ export default function Workspace() {
           <p className="text-sm text-muted">{greeting()}{user?.full_name ? `, ${user.full_name.split(" ")[0]}` : ""}</p>
           <h1 className="text-2xl sm:text-[1.75rem] font-semibold tracking-[-0.02em]">Overview</h1>
         </div>
-        <a href={classicUrl("create")} className={buttonClasses("primary", "md")}><Plus size={16} aria-hidden />New video</a>
+        <Link to="/create" className={buttonClasses("primary", "md")}><Plus size={16} aria-hidden />New video</Link>
       </div>
 
       {user && !user.email_verified && (
@@ -68,11 +68,11 @@ export default function Workspace() {
       <div className="grid grid-cols-1 gap-6 items-start lg:grid-cols-[minmax(0,1fr)_340px]">
         <Card>
           <CardHeader title="Recent projects" description="Saved to your account and synced between devices."
-            action={<a href={classicUrl("projects")} className="text-[13px] text-primary-text hover:underline inline-flex items-center gap-1 shrink-0">All projects<ArrowUpRight size={14} aria-hidden /></a>} />
+            action={<Link to="/projects" className="text-[13px] text-primary-text hover:underline inline-flex items-center gap-1 shrink-0">All projects<ArrowRight size={14} aria-hidden /></Link>} />
           {q.isPending && <div className="px-5 pb-5 grid gap-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-12" />)}</div>}
           {q.isError && <div className="px-5 pb-5"><Alert tone="error">{errorMessage(q.error)}</Alert></div>}
           {q.isSuccess && !list.length && (
-            <EmptyState icon={<Sparkles size={20} />} title="No projects yet" action={<a href={classicUrl("create")} className={buttonClasses("primary", "sm")}><Plus size={15} aria-hidden />Create your first video</a>}>
+            <EmptyState icon={<Sparkles size={20} />} title="No projects yet" action={<Link to="/create" className={buttonClasses("primary", "sm")}><Plus size={15} aria-hidden />Create your first video</Link>}>
               Describe an idea and REELFORGE builds the script, scenes and subtitles.
             </EmptyState>
           )}
@@ -84,13 +84,13 @@ export default function Workspace() {
                   <li key={p.id} className="group flex items-center gap-4 px-5 py-3 hover:bg-hover transition-colors">
                     <div className="grid place-items-center h-10 w-7 rounded-sm bg-primary-soft text-primary-text shrink-0" aria-hidden><Film size={14} /></div>
                     <div className="min-w-0 flex-1">
-                      <a href={classicUrl("studio", p.id)} className="block text-sm font-medium truncate hover:underline">{projectTitle(p)}</a>
+                      <Link to={`/projects/${p.id}/storyboard`} className="block text-sm font-medium truncate hover:underline" lang={p.data.lang}>{projectTitle(p)}</Link>
                       <p className="text-xs text-muted truncate">
                         {LANGUAGES[p.data.lang ?? "en"] ?? p.data.lang} · {duration(projectSeconds(p))} · {p.data.scenes?.length ?? 0} scenes · updated {relativeTime(p.updated_at)}
                       </p>
                     </div>
                     <Badge tone={st.tone} dot className="hidden sm:inline-flex">{st.label}</Badge>
-                    <a href={classicUrl("editor", p.id)} className={buttonClasses("ghost", "sm", "hidden md:inline-flex")} aria-label={`Open ${projectTitle(p)} in the video editor`}><Clapperboard size={15} aria-hidden />Edit</a>
+                    <Link to={`/projects/${p.id}/editor`} className={buttonClasses("ghost", "sm", "hidden md:inline-flex")} aria-label={`Open ${projectTitle(p)} in the video editor`}><Clapperboard size={15} aria-hidden />Edit</Link>
                   </li>
                 );
               })}
@@ -128,7 +128,7 @@ export default function Workspace() {
       </div>
 
       <p className="text-xs text-muted">
-        The new studio is rolling out screen by screen. Links marked with an arrow open the classic studio, which uses the same account and projects.
+        Publishing, analytics and account settings still open in the classic studio (links marked with an arrow). It uses the same account and projects.
       </p>
     </div>
   );

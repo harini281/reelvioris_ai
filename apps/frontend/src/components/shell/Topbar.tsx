@@ -10,11 +10,13 @@ import { useUi, type ThemePref } from "@/state/ui";
 import { auth } from "@/api/services";
 import { classicUrl } from "@/lib/format";
 import { cn } from "@/lib/cn";
+import { useCrumbs } from "@/state/crumbs";
 
 export interface RouteHandle { crumb?: string; title?: string }
 
 export function Breadcrumbs() {
   const matches = useMatches();
+  const overrides = useCrumbs((s) => s.labels);
   const crumbs = matches.filter((m) => (m.handle as RouteHandle | undefined)?.crumb);
   return (
     <nav aria-label="Breadcrumb" className="min-w-0">
@@ -22,7 +24,7 @@ export function Breadcrumbs() {
         <li className="text-muted hidden sm:block">Studio</li>
         {crumbs.map((m, i) => {
           const last = i === crumbs.length - 1;
-          const label = (m.handle as RouteHandle).crumb!;
+          const label = overrides[m.pathname] ?? (m.handle as RouteHandle).crumb!;
           return (
             <li key={m.id} className="flex items-center gap-1.5 min-w-0">
               <ChevronRight size={14} className="text-muted shrink-0 hidden sm:block" aria-hidden />

@@ -32,19 +32,23 @@ Status: done = built in the new app and covered by tests. classic = still only i
 | Mobile drawer and bottom tabs | done |
 | Skip link, focus management, keyboard navigation | done |
 
-## Studio (Phase 3 and 4 in the new app)
+## Studio
 
 | Workflow | API | Status |
 |---|---|---|
 | Workspace overview with real projects and setup status | `GET /api/v1/projects`, `/auth/me` | done |
-| Create video (prompt, language en/si/ta, style, duration, advanced settings) | projects sync | classic |
-| My projects grid/list, search, sort, rename, duplicate, delete with undo | `PUT/DELETE /api/v1/projects/{id}` | classic (read-only list in new app) |
-| Guest project import after sign in | `POST /api/v1/projects/import` | classic |
-| Script and storyboard: scene edit, reorder, versions, Write with Claude, SRT export | `POST /api/v1/ai/script` | classic |
-| Video editor: timeline, scene props, render MP4 with progress, cancel, player, download | `/api/v1/projects/{id}/render`, `/render-jobs/*` | classic |
-| Publishing: checklist, calendar, approval, upload rendered MP4 | `/api/v1/publishing/*`, `/connections` | classic |
-| Analytics (demo labelled) | none yet | classic |
-| Settings (10 tabs) | local | classic |
-| Account: profile, sessions, connections with consent, legal history, privacy, export, delete | `/api/v1/account/*`, `/connections/*`, `/legal/history/me` | classic |
-| Development plan and setup checklist | `/auth/me` features | classic |
-| Landing page with skull hero | none | classic |
+| Create video: idea, samples, language en/si/ta with auto detect, length, styles, music, subtitles | `PUT /api/v1/projects/{id}` | done (AI Studio). The classic simulated pipeline is not copied: drafts come from Claude or are labelled templates |
+| Write the first script with Claude | `POST /api/v1/ai/script`, `GET /api/v1/ai/status` | done |
+| My projects: grid and list, search, status filters, sort, rename, duplicate, delete with confirm and undo | `GET/PUT/DELETE /api/v1/projects` | done |
+| Storyboard: narration, visuals, lengths, reorder, add and remove with undo, title, versions and restore, SRT export, browser voice, template alternatives, rewrite with Claude | projects, `POST /api/v1/ai/script` | done |
+| Video editor: scene rail, live preview, transitions, subtitle position and style, visual style, music and volume, timeline | projects | done |
+| Render MP4 with real progress, cancel, player, download, history, reuse when unchanged | `/api/v1/projects/{id}/render`, `/render-jobs/*` | done |
+| Autosave with conflict handling between devices and the classic studio | `PUT /api/v1/projects/{id}` with `rev` | done |
+| Guest project import after sign in | `POST /api/v1/projects/import` | classic (guest projects live only in the classic studio's browser storage) |
+| Publishing: checklist, calendar, approval, upload rendered MP4 | `/api/v1/publishing/*`, `/connections` | classic (Phase 4) |
+| Analytics (demo labelled) | none yet | classic (Phase 4) |
+| Settings (10 tabs) | local | classic (Phase 4) |
+| Account: profile, sessions, connections with consent, legal history, privacy, export, delete | `/api/v1/account/*`, `/connections/*`, `/legal/history/me` | classic (Phase 4) |
+| Help and support | none | Phase 4 |
+| Development plan and setup checklist | `/auth/me` features | classic (setup status also on the new Overview) |
+| Landing page with skull hero | none | classic (Phase 4) |

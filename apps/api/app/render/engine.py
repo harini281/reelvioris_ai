@@ -21,7 +21,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 from . import text as T
 
-ENGINE_VERSION = "1"
+ENGINE_VERSION = "2"
 W, H, FPS = 1080, 1920, 30
 BG_SCALE = 1.15
 XFADE = 0.4
@@ -310,14 +310,19 @@ def render(spec: Spec, work: str, out_path: str, report) -> dict:
     args = []
     for fpath in files:
         args += ["-i", fpath]
-    vid, L, g = "[0:v]", lens[0], ""
+    # Normalise every clip first: xfade and concat need identical time base, frame rate, pixel
+    # format and sample aspect ratio on both inputs, and a concat output feeding an xfade does
+    # not keep them (FFmpeg then fails with "Error reinitializing filters").
+    norm = "fps={fps},settb=1/{fps},setsar=1,format=yuv420p,setpts=PTS-STARTPTS".format(fps=FPS)
+    g = "".join(f"[{i}:v]{norm}[n{i}];" for i in range(n))
+    vid, L = "[n0]", lens[0]
     for i in range(1, n):
         kind = XFADE_KIND.get(spec.scenes[i].trans)
         if kind:
-            g += f"{vid}[{i}:v]xfade=transition={kind}:duration={XFADE}:offset={L - XFADE:.3f}[x{i}];"
+            g += f"{vid}[n{i}]xfade=transition={kind}:duration={XFADE}:offset={L - XFADE:.3f},{norm}[x{i}];"
             L = L + lens[i] - XFADE
         else:
-            g += f"{vid}[{i}:v]concat=n=2:v=1:a=0[x{i}];"
+            g += f"{vid}[n{i}]concat=n=2:v=1:a=0,{norm}[x{i}];"
             L = L + lens[i]
         vid = f"[x{i}]"
     g += f"{music_filter(spec, total)}[music]"
@@ -334,9 +339,6 @@ def render(spec: Spec, work: str, out_path: str, report) -> dict:
         g += f";[music]{''.join(voice_in)}amix=inputs={1 + len(voice_in)}:normalize=0:duration=first[aout]"
     else:
         g += ";[music]anull[aout]"
-    if n == 1:
-        g = g.replace("[0:v]", "", 0)
-        vid = "[0:v]"
     run_ffmpeg(args + ["-filter_complex", g, "-map", vid, "-map", "[aout]", "-t", f"{total:.3f}", "-c:v", "libx264", "-preset", "veryfast",
                        "-crf", "21", "-pix_fmt", "yuv420p", "-r", str(FPS), "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", out_path],
                total, lambda f: report(done + f * (0.99 - done), "Joining scenes and mixing audio"), work)

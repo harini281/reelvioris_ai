@@ -3,24 +3,25 @@ import { CheckCircle2, Info, X, XCircle } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 type Tone = "info" | "success" | "error";
-interface ToastItem { id: number; tone: Tone; message: string }
-interface ToastState { items: ToastItem[]; push: (message: string, tone?: Tone) => void; dismiss: (id: number) => void }
+export interface ToastAction { label: string; run: () => void }
+interface ToastItem { id: number; tone: Tone; message: string; action?: ToastAction }
+interface ToastState { items: ToastItem[]; push: (message: string, tone?: Tone, action?: ToastAction) => void; dismiss: (id: number) => void }
 
 let seq = 0;
 export const useToasts = create<ToastState>((set, get) => ({
   items: [],
-  push: (message, tone = "info") => {
+  push: (message, tone = "info", action) => {
     const id = ++seq;
-    set((s) => ({ items: [...s.items.slice(-3), { id, tone, message }] }));
-    setTimeout(() => get().dismiss(id), tone === "error" ? 7000 : 4500);
+    set((s) => ({ items: [...s.items.slice(-3), { id, tone, message, action }] }));
+    setTimeout(() => get().dismiss(id), action ? 8000 : tone === "error" ? 7000 : 4500);
   },
   dismiss: (id) => set((s) => ({ items: s.items.filter((t) => t.id !== id) })),
 }));
 
 export const toast = {
-  info: (m: string) => useToasts.getState().push(m, "info"),
-  success: (m: string) => useToasts.getState().push(m, "success"),
-  error: (m: string) => useToasts.getState().push(m, "error"),
+  info: (m: string, a?: ToastAction) => useToasts.getState().push(m, "info", a),
+  success: (m: string, a?: ToastAction) => useToasts.getState().push(m, "success", a),
+  error: (m: string, a?: ToastAction) => useToasts.getState().push(m, "error", a),
 };
 
 const icons = { info: Info, success: CheckCircle2, error: XCircle };
@@ -36,6 +37,9 @@ export function Toaster() {
           <div key={t.id} role={t.tone === "error" ? "alert" : "status"} className="pointer-events-auto flex items-start gap-3 rounded-lg bg-raised px-4 py-3 shadow-3 text-sm animate-pop">
             <Icon size={18} className={cn("shrink-0 mt-px", tones[t.tone])} aria-hidden />
             <p className="flex-1 text-fg">{t.message}</p>
+            {t.action && (
+              <button onClick={() => { t.action!.run(); dismiss(t.id); }} className="text-sm font-semibold text-primary-text hover:underline rounded -my-0.5">{t.action.label}</button>
+            )}
             <button onClick={() => dismiss(t.id)} className="text-muted hover:text-fg -m-1 p-1 rounded" aria-label="Dismiss notification">
               <X size={16} />
             </button>

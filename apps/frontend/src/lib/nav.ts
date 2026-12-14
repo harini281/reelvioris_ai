@@ -6,8 +6,10 @@ export interface NavItem {
   icon: LucideIcon;
   /** Route inside the new app */
   to?: string;
-  /** Screen still served by the classic studio (migrates in Phase 3 or 4) */
+  /** Screen still served by the classic studio (migrates in Phase 4) */
   classic?: string;
+  /** Extra paths that count as this item being active */
+  match?: RegExp;
 }
 
 export interface NavGroup { label: string; items: NavItem[] }
@@ -15,12 +17,12 @@ export interface NavGroup { label: string; items: NavItem[] }
 export const NAV: NavGroup[] = [
   { label: "Studio", items: [
     { label: "Overview", icon: LayoutDashboard, to: "/workspace" },
-    { label: "Create video", icon: Sparkles, classic: classicUrl("create") },
-    { label: "My projects", icon: FolderOpen, classic: classicUrl("projects") },
+    { label: "AI Studio", icon: Sparkles, to: "/create" },
+    { label: "My projects", icon: FolderOpen, to: "/projects" },
   ] },
   { label: "Production", items: [
-    { label: "Script and storyboard", icon: Clapperboard, classic: classicUrl("studio") },
-    { label: "Video editor", icon: Film, classic: classicUrl("editor") },
+    { label: "Storyboard", icon: Clapperboard, to: "/storyboard", match: /^\/projects\/[^/]+\/storyboard/ },
+    { label: "Video editor", icon: Film, to: "/editor", match: /^\/projects\/[^/]+\/editor/ },
     { label: "Publishing", icon: Send, classic: classicUrl("publish") },
   ] },
   { label: "Insights", items: [{ label: "Analytics", icon: BarChart3, classic: classicUrl("analytics") }] },
@@ -33,7 +35,7 @@ export const NAV: NavGroup[] = [
 
 export const MOBILE_TABS: NavItem[] = [
   { label: "Overview", icon: LayoutDashboard, to: "/workspace" },
-  { label: "Create", icon: Sparkles, classic: classicUrl("create") },
-  { label: "Projects", icon: FolderOpen, classic: classicUrl("projects") },
+  { label: "Create", icon: Sparkles, to: "/create" },
+  { label: "Projects", icon: FolderOpen, to: "/projects", match: /^\/projects\// },
   { label: "Publish", icon: Send, classic: classicUrl("publish") },
 ];

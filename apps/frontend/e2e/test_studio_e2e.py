@@ -76,7 +76,7 @@ with sync_playwright() as p:
     a.reload()
     expect(a.get_by_text("Sinhala history facts")).to_be_visible()
     check("project from the API listed with language and length", a.get_by_text(re.compile(r"Sinhala · 45s")).is_visible())
-    check("edit link opens the classic editor for that project", a.get_by_role("link", name=re.compile("in the video editor")).get_attribute("href") == "/?project=e2e1#editor")
+    check("edit link opens the new video editor for that project", a.get_by_role("link", name=re.compile("in the video editor")).get_attribute("href") == "/app/projects/e2e1/editor")
 
     # The classic studio shares the same session and opens the right project
     a.goto(U + "/?project=e2e1#editor")

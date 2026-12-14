@@ -7,6 +7,10 @@ interface UiState {
   theme: ThemePref;
   sidebarCollapsed: boolean;
   readNotifications: string[];
+  lastProject: string | null;
+  projectsView: "grid" | "list";
+  setLastProject: (id: string | null) => void;
+  setProjectsView: (v: "grid" | "list") => void;
   setTheme: (t: ThemePref) => void;
   toggleSidebar: () => void;
   markRead: (ids: string[]) => void;
@@ -18,6 +22,10 @@ export const useUi = create<UiState>()(
       theme: "dark",
       sidebarCollapsed: false,
       readNotifications: [],
+      lastProject: null,
+      projectsView: "grid",
+      setLastProject: (lastProject) => set({ lastProject }),
+      setProjectsView: (projectsView) => set({ projectsView }),
       setTheme: (theme) => set({ theme }),
       toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
       markRead: (ids) => set((s) => ({ readNotifications: Array.from(new Set([...s.readNotifications, ...ids])).slice(-200) })),

@@ -16,6 +16,12 @@ const ResetPassword = lazy(() => import("@/pages/auth/ResetPassword"));
 const Reaccept = lazy(() => import("@/pages/auth/Reaccept"));
 const LegalPage = lazy(() => import("@/pages/legal/LegalPage"));
 const Workspace = lazy(() => import("@/pages/Workspace"));
+const MyProjects = lazy(() => import("@/pages/projects/MyProjects"));
+const AiStudio = lazy(() => import("@/pages/create/AiStudio"));
+const ProjectLayout = lazy(() => import("@/pages/project/ProjectLayout"));
+const Storyboard = lazy(() => import("@/pages/project/Storyboard"));
+const Editor = lazy(() => import("@/pages/project/Editor"));
+const LastProject = lazy(() => import("@/pages/project/LastProject"));
 
 function Root() {
   useThemeEffect(useUi((s) => s.theme));
@@ -56,6 +62,26 @@ export const routes = [
             element: <AppLayout />,
             children: [
               { path: "workspace", element: <Workspace />, handle: { crumb: "Overview", title: "Overview" } },
+              { path: "create", element: <AiStudio />, handle: { crumb: "AI Studio", title: "AI Studio" } },
+              { path: "storyboard", element: <LastProject tab="storyboard" />, handle: { crumb: "Storyboard", title: "Storyboard" } },
+              { path: "editor", element: <LastProject tab="editor" />, handle: { crumb: "Video editor", title: "Video editor" } },
+              {
+                path: "projects",
+                handle: { crumb: "My projects", title: "My projects" },
+                children: [
+                  { index: true, element: <MyProjects /> },
+                  {
+                    path: ":id",
+                    element: <ProjectLayout />,
+                    handle: { crumb: "Project" },
+                    children: [
+                      { index: true, element: <Navigate to="storyboard" replace /> },
+                      { path: "storyboard", element: <Storyboard />, handle: { crumb: "Storyboard", title: "Storyboard" } },
+                      { path: "editor", element: <Editor />, handle: { crumb: "Video editor", title: "Video editor" } },
+                    ],
+                  },
+                ],
+              },
               { path: "*", element: <NotFound />, handle: { crumb: "Not found", title: "Not found" } },
             ],
           },

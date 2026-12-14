@@ -142,3 +142,24 @@ def test_deleting_account_removes_renders(api):
     assert os.path.exists(path)
     api.post("/api/v1/account/delete", {"password": PW, "confirm": "DELETE"})
     assert not os.path.exists(path)
+
+
+def test_cut_then_fade_then_slide_renders(api):
+    """Regression: a concat output feeding xfade failed with 'Error reinitializing filters'."""
+    api.register()
+    d = project(pid="mix", lang="ta", secs=(1, 1, 1, 1))
+    for s, t in zip(d["scenes"], ["Cut", "Cut", "Fade", "Slide"]):
+        s["trans"] = t
+    api.put("/api/v1/projects/mix", {"data": d, "rev": 0})
+    j = wait(api, api.post("/api/v1/projects/mix/render").json()["id"], timeout=120)
+    assert j["status"] == "done", j
+    assert j["duration_s"] == 4
+
+
+def test_single_scene_renders(api):
+    api.register()
+    d = project(pid="one", lang="en", secs=(2, 1))
+    d["scenes"] = d["scenes"][:1]
+    api.put("/api/v1/projects/one", {"data": d, "rev": 0})
+    j = wait(api, api.post("/api/v1/projects/one/render").json()["id"])
+    assert j["status"] == "done", j

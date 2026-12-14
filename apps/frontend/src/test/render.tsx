@@ -3,6 +3,7 @@ import { render } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryRouter, RouterProvider, type RouteObject } from "react-router";
 import type { MeResponse, User } from "@/types/api";
+import { Toaster } from "@/components/ui/Toast";
 
 export const USER: User = { id: "u1", email: "h@example.com", full_name: "Harini Ravichandran", email_verified: false, created_at: "2026-12-01T00:00:00", needs_acceptance: [] };
 export const ME = (user: User | null): MeResponse => ({ user, legal: { terms: "2026-12-13", privacy: "2026-12-13.2" }, features: { youtube: false, ai: false, email: false, database: "sqlite" } });
@@ -27,6 +28,6 @@ export function mockApi(routes: Record<string, (body?: unknown) => [number, unkn
 export function renderRoutes(routes: RouteObject[], path: string, extra?: ReactNode) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const router = createMemoryRouter(routes, { initialEntries: [path] });
-  const r = render(<QueryClientProvider client={qc}><RouterProvider router={router} />{extra}</QueryClientProvider>);
+  const r = render(<QueryClientProvider client={qc}><RouterProvider router={router} /><Toaster />{extra}</QueryClientProvider>);
   return { ...r, router, qc };
 }

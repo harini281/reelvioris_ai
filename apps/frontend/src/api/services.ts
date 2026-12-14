@@ -1,7 +1,8 @@
 import { request } from "./client";
 import type {
-  Health, LegalDocument, LegalKind, LoginInput, PendingAcceptance, MeResponse, MessageResponse, ProjectRecord, RegisterInput, ResetInput, User,
+  Health, LegalDocument, LegalKind, LoginInput, PendingAcceptance, MeResponse, MessageResponse, RegisterInput, ResetInput, User,
 } from "@/types/api";
+import type { AiScriptResponse, AiStatus, Project, RenderJob, StoredProject } from "@/types/project";
 
 export const system = {
   health: () => request<Health>("/api/v1/health", { timeoutMs: 4000 }),
@@ -25,5 +26,21 @@ export const legal = {
 };
 
 export const projects = {
-  list: () => request<ProjectRecord[]>("/api/v1/projects"),
+  list: () => request<StoredProject[]>("/api/v1/projects"),
+  save: (p: Project, rev: number) =>
+    request<{ id: string; rev: number; updated_at: string }>(`/api/v1/projects/${encodeURIComponent(p.id)}`, { method: "PUT", body: { data: p, rev } }),
+  remove: (id: string) => request<{ deleted: boolean }>(`/api/v1/projects/${encodeURIComponent(id)}`, { method: "DELETE" }),
+};
+
+export const renders = {
+  start: (projectId: string) => request<RenderJob>(`/api/v1/projects/${encodeURIComponent(projectId)}/render`, { method: "POST" }),
+  list: (projectId: string) => request<RenderJob[]>(`/api/v1/projects/${encodeURIComponent(projectId)}/renders`),
+  get: (jobId: string) => request<RenderJob>(`/api/v1/render-jobs/${encodeURIComponent(jobId)}`),
+  cancel: (jobId: string) => request<RenderJob>(`/api/v1/render-jobs/${encodeURIComponent(jobId)}/cancel`, { method: "POST" }),
+};
+
+export const ai = {
+  status: () => request<AiStatus>("/api/v1/ai/status"),
+  script: (body: { prompt: string; language: string; duration: number }, signal?: AbortSignal) =>
+    request<AiScriptResponse>("/api/v1/ai/script", { method: "POST", body, timeoutMs: 120_000, signal }),
 };

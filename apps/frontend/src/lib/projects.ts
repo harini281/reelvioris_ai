@@ -3,20 +3,24 @@ import type { WeekPoint } from "@/components/charts/ActivityChart";
 
 export type Tone = "neutral" | "primary" | "mint" | "warn" | "danger";
 
+/** Status names shared with the classic studio. */
+export const STATUSES: Record<string, { label: string; tone: Tone }> = {
+  CREATED: { label: "Draft", tone: "neutral" },
+  READY_FOR_REVIEW: { label: "Ready for review", tone: "primary" },
+  APPROVED: { label: "Approved", tone: "primary" },
+  SCHEDULED: { label: "Scheduled", tone: "primary" },
+  PUBLISHING: { label: "Uploading", tone: "warn" },
+  PUBLISHED: { label: "Published", tone: "mint" },
+  FAILED: { label: "Needs attention", tone: "danger" },
+};
+
 export function statusInfo(status?: string): { label: string; tone: Tone } {
-  switch (status) {
-    case "PUBLISHED": return { label: "Published", tone: "mint" };
-    case "SCHEDULED": return { label: "Scheduled", tone: "primary" };
-    case "READY_FOR_REVIEW": return { label: "Ready for review", tone: "primary" };
-    case "PUBLISHING": return { label: "Publishing", tone: "primary" };
-    case "FAILED": return { label: "Needs attention", tone: "danger" };
-    case "DRAFT": case undefined: return { label: "Draft", tone: "neutral" };
-    default: return { label: "In production", tone: "warn" };
-  }
+  if (!status || status === "DRAFT") return STATUSES.CREATED;
+  return STATUSES[status] ?? { label: "In production", tone: "warn" };
 }
 
 export function projectTitle(p: ProjectRecord): string {
-  return p.data.meta?.title || p.data.title || p.data.prompt || "Untitled project";
+  return p.data.title || p.data.meta?.title || p.data.prompt || "Untitled project";
 }
 
 export function projectSeconds(p: ProjectRecord): number {

@@ -44,6 +44,7 @@ export function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => 
 }
 
 export function BottomTabs() {
+  const { pathname } = useLocation();
   return (
     <nav aria-label="Quick navigation" className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-surface/95 backdrop-blur border-t border-[var(--c-border)] pb-[env(safe-area-inset-bottom)]">
       <ul className="grid grid-cols-4">
@@ -53,7 +54,7 @@ export function BottomTabs() {
           return (
             <li key={t.label}>
               {t.to ? (
-                <NavLink to={t.to} className={({ isActive }) => cn(cls, isActive ? "text-primary-text" : "text-muted")}>
+                <NavLink to={t.to} end className={({ isActive }) => cn(cls, isActive || t.match?.test(pathname) ? "text-primary-text" : "text-muted")}>
                   <Icon size={19} aria-hidden />{t.label}
                 </NavLink>
               ) : (

@@ -63,29 +63,7 @@ export interface ResetInput {
   confirm_password: string;
 }
 
-export type ProjectStatus =
-  | "DRAFT" | "RESEARCHING" | "SCRIPT_GENERATING" | "SCENE_PLANNING" | "GENERATING_ASSETS" | "GENERATING_VOICE"
-  | "RENDERING" | "QUALITY_CHECK" | "READY_FOR_REVIEW" | "SCHEDULED" | "PUBLISHING" | "PUBLISHED" | "FAILED" | string;
-
-/** Project data is written by the studio; only the fields the workspace reads are typed. */
-export interface ProjectData {
-  id: string;
-  title?: string;
-  prompt?: string;
-  lang?: "en" | "si" | "ta" | string;
-  dur?: number;
-  status?: ProjectStatus;
-  created?: number;
-  scenes?: { name: string; start: number; end: number }[];
-  meta?: { title?: string };
-}
-
-export interface ProjectRecord {
-  id: string;
-  rev: number;
-  updated_at: string;
-  data: ProjectData;
-}
+export type { StoredProject as ProjectRecord } from "./project";
 
 export interface Health {
   service: string;

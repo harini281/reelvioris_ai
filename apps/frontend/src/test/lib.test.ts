@@ -35,7 +35,7 @@ describe("safeNext only allows redirects inside the app", () => {
 });
 
 describe("project helpers", () => {
-  const rec = (data: Partial<ProjectRecord["data"]>, updated = "2026-12-01T00:00:00"): ProjectRecord => ({ id: "x", rev: 1, updated_at: updated, data: { id: "x", ...data } });
+  const rec = (data: Partial<ProjectRecord["data"]>, updated = "2026-12-01T00:00:00"): ProjectRecord => ({ id: "x", rev: 1, updated_at: updated, data: { id: "x", ...data } as ProjectRecord["data"] });
 
   it("maps statuses to labels", () => {
     expect(statusInfo("PUBLISHED")).toEqual({ label: "Published", tone: "mint" });
@@ -44,7 +44,7 @@ describe("project helpers", () => {
   });
 
   it("measures length from the last scene", () => {
-    expect(projectSeconds(rec({ scenes: [{ name: "Hook", start: 0, end: 5 }, { name: "Ending", start: 5, end: 42 }] }))).toBe(42);
+    expect(projectSeconds(rec({ scenes: [{ name: "Hook", start: 0, end: 5, narration: "", visual: "" }, { name: "Ending", start: 5, end: 42, narration: "", visual: "" }] }))).toBe(42);
     expect(projectSeconds(rec({ dur: 30 }))).toBe(30);
   });
 

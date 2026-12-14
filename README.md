@@ -43,8 +43,12 @@ Two frontends run side by side on the same server, sharing one account, one sess
 
 | Address | What it is |
 |---|---|
-| http://localhost:8000/app/ | **New studio** (React + TypeScript + Vite + Tailwind). Sign in, sign up, email verification, password reset, policy re-acceptance, legal pages, the application shell and the Overview are here. |
-| http://localhost:8000/ | **Classic studio**. Still the default, and still where you create, edit, render and publish videos until those screens move over. Links in the new studio marked with an arrow open it. |
+| http://localhost:8000/app/ | **New studio** (React + TypeScript + Vite + Tailwind). Accounts, Overview, AI Studio, My projects, Storyboard and Video editor with real MP4 rendering. |
+| http://localhost:8000/ | **Classic studio**. Still the default address, and still where you publish, see analytics and manage account settings until those screens move over (Phase 4). Links in the new studio marked with an arrow open it. |
+
+Both studios save the same project format to your account. Edits are saved automatically after a short pause. If the same project was changed on another device or in the other studio, the new studio stops and asks which version to keep instead of overwriting.
+
+In the AI Studio, scripts come from Claude when `ANTHROPIC_API_KEY` is set and your email is verified. Otherwise you get a template draft: a timed structure whose fact lines are clearly marked placeholders for you to replace. Nothing is presented as researched when it is not.
 
 `docs/PARITY.md` lists every workflow and where it lives. The classic studio stays the default until every row is done in the new one.
 
@@ -73,11 +77,13 @@ Browser tests for the new studio run against a real server (no mocked API). Star
 pip install playwright && playwright install chromium
 cd apps/frontend
 API_LOG=server.log DB_FILE=../../reelforge.db BASE_URL=http://127.0.0.1:8000 python e2e/test_studio_e2e.py
+BASE_URL=http://127.0.0.1:8000 python e2e/test_projects_e2e.py       # needs ffmpeg/ffprobe on PATH
 npm i --no-save axe-core && AXE_JS=node_modules/axe-core/axe.min.js python e2e/test_a11y.py
+AXE_JS=node_modules/axe-core/axe.min.js python e2e/test_a11y_projects.py
 ```
 
 Backend: 
-59 tests cover rendering, migrations, serving the new studio, project storage and sync conflicts, registration, consent, login, lockout, rate limiting, logout, session expiry, password reset, email verification, protected routes, terms versioning and re-acceptance, CSRF, OAuth state and PKCE, callback success, denial and partial grants, token encryption and refresh, revoked access, permission separation, duplicate upload protection, disconnect, data export, account deletion and AI configuration errors and budgets. Google and Anthropic are replaced by a mock transport in tests.
+61 tests cover rendering (including mixed cut and fade transitions), migrations, serving the new studio, project storage and sync conflicts, registration, consent, login, lockout, rate limiting, logout, session expiry, password reset, email verification, protected routes, terms versioning and re-acceptance, CSRF, OAuth state and PKCE, callback success, denial and partial grants, token encryption and refresh, revoked access, permission separation, duplicate upload protection, disconnect, data export, account deletion and AI configuration errors and budgets. Google and Anthropic are replaced by a mock transport in tests.
 
 ## Connect YouTube (Google Cloud setup)
 

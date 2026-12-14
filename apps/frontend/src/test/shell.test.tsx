@@ -12,12 +12,12 @@ const base = {
 };
 
 describe("application shell", () => {
-  it("shows real projects, breadcrumbs and classic links with the project id", async () => {
+  it("shows real projects, breadcrumbs and editor links with the project id", async () => {
     mockApi(base);
     renderRoutes(routes, "/workspace");
     expect(await screen.findByText("Octopus hearts")).toBeInTheDocument();
     expect(screen.getByText(/Sinhala · 30s · 1 scenes/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /open octopus hearts in the video editor/i })).toHaveAttribute("href", "/?project=p1#editor");
+    expect(screen.getByRole("link", { name: /open octopus hearts in the video editor/i })).toHaveAttribute("href", "/projects/p1/editor");
     expect(within(screen.getByRole("navigation", { name: "Breadcrumb" })).getByText("Overview")).toHaveAttribute("aria-current", "page");
   });
 
